@@ -1,0 +1,25 @@
+services:
+  reminder-bot:
+    build: .
+    container_name: reminder-bot
+    restart: unless-stopped
+    environment:
+      BOT_TOKEN: "${BOT_TOKEN}"
+      ALLOWED_CHAT_ID: "${ALLOWED_CHAT_ID}"
+      TIMEZONE: "${TIMEZONE:-UTC}"
+      OLLAMA_URL: "${OLLAMA_URL:-http://ollama:11434}"
+      OLLAMA_MODEL: "${OLLAMA_MODEL:-tinyllama}"
+    volumes:
+      - bot-data:/data
+
+  ollama:
+    image: ollama/ollama
+    container_name: ollama
+    restart: unless-stopped
+    profiles: [ollama]
+    volumes:
+      - ollama-data:/root/.ollama
+
+volumes:
+  bot-data:
+  ollama-data:
