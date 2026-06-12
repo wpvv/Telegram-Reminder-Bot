@@ -73,6 +73,8 @@ docker compose logs -f
 
 Just send natural language to your bot:
 
+### Reminders
+
 | Message | What happens |
 |---|---|
 | `remind me in 30 minutes to stretch` | Fires in 30 min |
@@ -80,19 +82,44 @@ Just send natural language to your bot:
 | `remind me on Friday at 18:00 to buy groceries` | Fires that Friday at 18:00 |
 | `remind me in 2 hours to take medication` | Fires in 2 hours |
 
+### Lists
+
+Keep named lists (groceries, packing, books to read, …). The LLM figures out the
+list name and the item from your message:
+
+| Message | What happens |
+|---|---|
+| `add milk to my groceries list` | Adds *milk* to **groceries** (creates it if needed) |
+| `groceries: eggs and bread` | Adds *eggs and bread* to **groceries** |
+| `create a new list called packing` | Makes an empty **packing** list |
+| `show me my groceries list` | Lists the items in **groceries** |
+| `what lists do I have` | Shows all your lists with item counts |
+| `clear the groceries list` | Empties **groceries** but keeps the list |
+| `delete my packing list` | Removes the **packing** list entirely |
+
+List names are case-insensitive. Adding an item to an unknown list creates it
+automatically.
+
 ### Commands
 
 | Command | Description |
 |---|---|
 | `/list` | Show all upcoming reminders with their IDs |
 | `/cancel <job_id>` | Cancel a specific reminder |
+| `/lists` | Show all your lists with item counts |
+| `/show <name>` | Show the items in a list |
+| `/newlist <name>` | Create an empty list |
+| `/clearlist <name>` | Remove all items from a list (keep the list) |
+| `/deletelist <name>` | Delete a list entirely |
 | `/help` | Show usage instructions |
+
+> **Note:** `/list` shows reminders; `/lists` shows your lists.
 
 ---
 
 ## Data & Persistence
 
-- Reminders are stored in a **SQLite database** inside a Docker named volume (`bot-data`)
+- Reminders **and lists** are stored in a **SQLite database** inside a Docker named volume (`bot-data`)
 - The scheduler also persists jobs there — reminders **survive container restarts**
 - To back up: `docker run --rm -v reminder-bot_bot-data:/data -v $(pwd):/backup alpine tar czf /backup/reminders-backup.tar.gz /data`
 
